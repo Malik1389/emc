@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | EMC Coaching</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+  
+    /* 3D card effect */
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+    }
+    .card-3d:hover {
+      transform: rotateY(15deg) rotateX(10deg) scale(1.05);
+    }
+
+    /* Chatbot floating button + box */
+    #chatbot {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+    }
+    #chat-window {
+      display: none;
+      position: absolute;
+      bottom: 60px;
+      right: 0;
+      width: 280px;
+      background: #1e293b;
+      color: white;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body class="bg-black text-white font-sans overflow-x-hidden">
+
+  <!-- Navbar -->
+  <header class="bg-gradient-to-r from-black to-blue-900 p-4 flex justify-between items-center shadow-lg">
+    <h1 class="text-2xl font-bold">EMC Coaching</h1>
+    <nav class="space-x-4">
+      <a href="/index.html" class="hover:text-blue-400">Home</a>
+      <a href="/about/index.html" class="hover:text-blue-400">About</a>
+      <a href="/program/index.html" class="hover:text-blue-400">Programs</a>
+      <a href="/contect/index.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="text-center py-16 bg-gradient-to-b from-black to-blue-950">
+    <h2 class="text-4xl md:text-6xl font-bold mb-4">About EMC Coaching</h2>
+    <p class="max-w-2xl mx-auto text-lg text-blue-200">
+      EMC Coaching is a premier institute dedicated to excellence in education.
+      Our mission is to empower students with knowledge, skills, and confidence
+      to succeed in academics and beyond.
+    </p>
+  </section>
+
+  <!-- 3D Cards Section -->
+  <section class="grid md:grid-cols-3 gap-8 p-8">
+    <div class="card-3d bg-gradient-to-br from-blue-800 to-black p-6 rounded-2xl shadow-xl">
+      <h3 class="text-2xl font-semibold mb-2">Our Mission</h3>
+      <p>
+        At EMC, we believe in nurturing young minds with innovative teaching
+        methods, comprehensive study material, and personalized mentorship.
+      </p>
+    </div>
+    <div class="card-3d bg-gradient-to-br from-blue-800 to-black p-6 rounded-2xl shadow-xl">
+      <h3 class="text-2xl font-semibold mb-2">Our Vision</h3>
+      <p>
+        To become the most trusted coaching center, creating leaders of tomorrow
+        with strong values, sharp intellect, and global perspective.
+      </p>
+    </div>
+    <div class="card-3d bg-gradient-to-br from-blue-800 to-black p-6 rounded-2xl shadow-xl">
+      <h3 class="text-2xl font-semibold mb-2">Our Values</h3>
+      <p>
+        Integrity, Innovation, and Inspiration form the backbone of EMC Coaching.
+        We are committed to helping students realize their full potential.
+      </p>
+    </div>
+  </section>
+
+  <!-- Detailed About Section -->
+  <section class="p-8 bg-gradient-to-t from-black to-blue-950">
+    <h2 class="text-3xl font-bold text-center mb-6">Why Choose EMC?</h2>
+    <div class="max-w-4xl mx-auto space-y-4 text-blue-100 leading-relaxed">
+      <p>
+        EMC Coaching has transformed the learning experience for thousands of students.
+        With a highly qualified faculty and modern teaching techniques, we bridge the gap
+        between traditional learning and the needs of the modern world.
+      </p>
+      <p>
+        We provide detailed study plans, regular assessments, doubt-solving sessions,
+        and motivational workshops. Our teaching approach ensures that every student gets
+        personalized attention.
+      </p>
+      <p>
+        At EMC, we focus not just on academics but also on building confidence,
+        communication skills, and critical thinking abilities.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-black text-center p-6 border-t border-blue-900">
+    <p class="text-blue-300">© 2025 EMC Coaching Center. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Chatbot -->
+  <div id="chatbot">
+    <button id="chat-toggle" class="bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-500">Chat</button>
+    <div id="chat-window">
+      <div id="chat-messages" class="h-40 overflow-y-auto mb-2 text-sm"></div>
+      <input type="text" id="chat-input" class="w-full p-2 rounded bg-gray-800 text-white" placeholder="Type your message..." />
+    </div>
+  </div>
+
+  <script>
+    // Intro EMC green flash
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("emc-text").classList.add("green-flash");
+      }, 500);
+    });
+
+    // Chatbot logic
+    const toggleBtn = document.getElementById("chat-toggle");
+    const chatWindow = document.getElementById("chat-window");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatInput = document.getElementById("chat-input");
+
+    toggleBtn.addEventListener("click", () => {
+      chatWindow.style.display = chatWindow.style.display === "block" ? "none" : "block";
+    });
+
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter" && chatInput.value.trim() !== "") {
+        const userMsg = document.createElement("div");
+        userMsg.textContent = "You: " + chatInput.value;
+        chatMessages.appendChild(userMsg);
+
+        const botMsg = document.createElement("div");
+        botMsg.textContent = "Bot: Thanks for reaching out to EMC Coaching!";
+        chatMessages.appendChild(botMsg);
+
+        chatInput.value = "";
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+

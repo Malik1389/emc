@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EMC Coaching - Gallery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Intro Animation */
+   
+
+    /* 3D Hover effect */
+    .gallery-item {
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .gallery-item:hover {
+      transform: rotateY(20deg) rotateX(10deg) scale(1.05);
+    }
+  </style>
+</head>
+<body class="bg-black text-white font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-gradient-to-r from-black via-sky-800 to-black p-4 shadow-lg fixed w-full z-40">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-white">EMC Coaching</h1>
+      <ul class="flex space-x-6 text-white">
+        <li><a href="/index.html" class="hover:text-sky-300">Home</a></li>
+        <li><a href="/about/index.html" class="hover:text-sky-300">About</a></li>
+        <li><a href="/program/index.html" class="hover:text-sky-300">Programs</a></li>
+        <li><a href="/contect/index.html" class="hover:text-sky-300">Contact</a></li>
+        <li><a href="/gallery/index.html" class="text-sky-400">Gallery</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="pt-28 text-center px-4">
+    <h2 class="text-4xl md:text-5xl font-bold mb-4 text-sky-400">Our Gallery</h2>
+    <p class="text-lg max-w-2xl mx-auto text-gray-300">Explore our vibrant coaching environment, student activities, and special events at EMC Coaching Center.</p>
+  </section>
+
+  <!-- Gallery Grid -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 p-10">
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://qnextech.com/wp-content/uploads/2023/03/%E6%95%99%E5%AE%A4%E5%9C%BA%E6%99%AF.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Modern Classrooms</h3>
+      <p class="text-gray-300">Well-equipped with technology for interactive learning.</p>
+    </div>
+
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://habitatbroward.org/wp-content/uploads/2021/09/Top-8-Benefits-of-Community-Service-for-Students.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Student Community</h3>
+      <p class="text-gray-300">A diverse and collaborative environment.</p>
+    </div>
+
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://adrccares.org/wp-content/uploads/2016/01/Resource-Library-image.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Resourceful Library</h3>
+      <p class="text-gray-300">Access to a wide range of study materials.</p>
+    </div>
+
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://www.dsu.edu.pk/wp-content/uploads/2024/08/4-Prog-Lab-e1724314715510-1024x698.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Computer Labs</h3>
+      <p class="text-gray-300">Hands-on training with the latest tools.</p>
+    </div>
+
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://5.imimg.com/data5/PO/FO/GLADMIN-43495634/expert-cbse-and-ncert-faculty.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Expert Faculty</h3>
+      <p class="text-gray-300">Learn from the best educators and mentors.</p>
+    </div>
+
+    <div class="gallery-item bg-sky-900 p-4 rounded-2xl shadow-lg">
+      <img src="https://sfepd.org/wp-content/uploads/2022/06/SFEPD_FinancialSeminarsWorkshops_1920x1280.jpg" class="rounded-xl w-full h-60 object-cover"/>
+      <h3 class="mt-4 text-xl font-semibold">Workshops & Seminars</h3>
+      <p class="text-gray-300">Interactive sessions to enhance skills and knowledge.</p>
+    </div>
+  </section>
+
+  <!-- AI Bot Section -->
+  <section class="p-10 bg-sky-950 text-center">
+    <h2 class="text-3xl font-bold mb-4 text-sky-400">Talk to EMC AI Bot</h2>
+    <button id="micBtn" class="bg-sky-600 hover:bg-sky-400 text-white px-6 py-3 rounded-xl shadow-lg">🎤 Start Talking</button>
+    <p id="botReply" class="mt-4 text-lg text-gray-200"></p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-black text-center py-6 border-t border-sky-800">
+    <p class="text-gray-400">© 2025 EMC Coaching Center | All Rights Reserved</p>
+  </footer>
+
+  <!-- AI Bot Script -->
+  <script>
+    const micBtn = document.getElementById("micBtn");
+    const botReply = document.getElementById("botReply");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+
+    micBtn.addEventListener("click", () => {
+      recognition.start();
+      botReply.textContent = "Listening...";
+    });
+
+    recognition.onresult = (event) => {
+      const userSpeech = event.results[0][0].transcript;
+      botReply.textContent = "You said: " + userSpeech;
+
+      let response = "Sorry, I didn't understand.";
+      if(userSpeech.toLowerCase().includes("hello")) response = "Hello! Welcome to EMC Coaching.";
+      if(userSpeech.toLowerCase().includes("course")) response = "We offer Science, Math, and Computer courses.";
+      if(userSpeech.toLowerCase().includes("bye")) response = "Goodbye! Have a great day.";
+      
+      botReply.textContent = "🤖 EMC Bot: " + response;
+
+      const synth = window.speechSynthesis;
+      const utterThis = new SpeechSynthesisUtterance(response);
+      synth.speak(utterThis);
+    };
+  </script>
+
+</body>
+</html>

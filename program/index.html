@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMC Programs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+
+    /* 3D Card Animation */
+    .card3d {
+      perspective: 1000px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      transition: transform 1s;
+      transform-style: preserve-3d;
+    }
+    .card3d:hover .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      color: white;
+    }
+    .card-front {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    }
+    .card-back {
+      background: linear-gradient(135deg, #3b82f6, #22d3ee);
+      transform: rotateY(180deg);
+    }
+
+    /* Chatbot */
+    #chatbot {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e3a8a;
+      color: white;
+      border-radius: 50%;
+      width: 60px; height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      z-index: 50;
+    }
+    #chatWindow {
+      display: none;
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 300px;
+      height: 400px;
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      overflow: hidden;
+      flex-direction: column;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="bg-black text-white">
+
+
+
+  <!-- Navbar -->
+  <nav class="bg-gradient-to-r from-blue-900 to-blue-500 p-4 flex justify-between items-center shadow-lg">
+    <h1 class="text-2xl font-bold">EMC Coaching</h1>
+    <ul class="flex gap-6">
+      <li><a href="/index.html" class="hover:text-blue-300">Home</a></li>
+      <li><a href="/about/index.html" class="hover:text-blue-300">About</a></li>
+      <li><a href="/program/index.html" class="hover:text-blue-300">Programs</a></li>
+      <li><a href="/contect/index.html" class="hover:text-blue-300">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="text-center py-16 bg-gradient-to-b from-black to-blue-900">
+    <h2 class="text-4xl md:text-5xl font-bold mb-4">Our Programs</h2>
+    <p class="text-lg max-w-2xl mx-auto">
+      EMC Coaching provides a wide range of professional programs designed to enhance learning and prepare students for success. Our modern 3D interactive classes, AI tools, and experienced faculty ensure world-class education.
+    </p>
+  </header>
+
+  <!-- 3D Programs Cards -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-10 px-10 py-16">
+    <!-- Card 1 -->
+    <div class="card3d">
+      <div class="card-inner">
+        <div class="card-front">
+          <h3 class="text-2xl font-bold">Mathematics Mastery</h3>
+          <p>Algebra | Calculus | Geometry</p>
+        </div>
+        <div class="card-back">
+          <p>Our Mathematics program builds analytical skills and problem-solving abilities with modern teaching techniques.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card3d">
+      <div class="card-inner">
+        <div class="card-front">
+          <h3 class="text-2xl font-bold">Science Excellence</h3>
+          <p>Physics | Chemistry | Biology</p>
+        </div>
+        <div class="card-back">
+          <p>We provide advanced labs, experiments, and practical-based learning to build strong foundations in science.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card3d">
+      <div class="card-inner">
+        <div class="card-front">
+          <h3 class="text-2xl font-bold">AI & Coding Bootcamp</h3>
+          <p>Python | Web Dev | AI Tools</p>
+        </div>
+        <div class="card-back">
+          <p>Our AI-driven coding bootcamp introduces students to programming, AI bots, and real-world project skills.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-blue-900 text-center py-6 mt-10">
+    <p>&copy; 2025 EMC Coaching. All rights reserved.</p>
+  </footer>
+
+  <!-- Chatbot -->
+  <div id="chatbot">💬</div>
+  <div id="chatWindow" class="flex">
+    <div class="bg-blue-900 text-white p-3 font-bold">EMC Bot</div>
+    <div class="flex-1 p-3 text-black overflow-y-auto">Hello! I’m your study assistant 🤖. Ask me anything!</div>
+  </div>
+
+  <script>
+    document.getElementById("chatbot").addEventListener("click", () => {
+      const chat = document.getElementById("chatWindow");
+      chat.style.display = chat.style.display === "flex" ? "none" : "flex";
+    });
+  </script>
+
+</body>
+</html>

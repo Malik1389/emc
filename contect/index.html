@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | EMC Coaching</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+   
+    /* Chatbot */
+    #chatbot {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      width: 300px; max-height: 400px;
+      background: #1e293b; color: white;
+      border-radius: 12px;
+      display: none; flex-direction: column;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      z-index: 40;
+    }
+    #chatbot header {
+      background: #3b82f6; padding: 10px; text-align: center;
+      border-radius: 12px 12px 0 0; font-weight: bold;
+    }
+    #chatbot-messages {
+      flex: 1; padding: 10px; overflow-y: auto;
+    }
+    #chatbot input {
+      border: none; padding: 10px; width: 100%;
+      outline: none; color: black;
+    }
+    #chat-icon {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      width: 60px; height: 60px;
+      background: #3b82f6; color: white;
+      border-radius: 50%; display: flex;
+      justify-content: center; align-items: center;
+      font-size: 30px; cursor: pointer;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="bg-black text-white">
+
+
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-black to-blue-900 p-6 text-center shadow-lg">
+    <a href="/index.html">
+    <h1 class="text-4xl font-bold">Contact EMC Coaching</h1></a>
+    <p class="mt-2 text-lg text-blue-200">We are here to help you succeed</p>
+  </header>
+
+  <!-- Contact Section -->
+  <section class="p-10 flex flex-col md:flex-row justify-around items-center gap-10">
+    <!-- Contact Info -->
+    <div class="space-y-6">
+      <div class="p-6 bg-gradient-to-r from-blue-800 to-blue-600 rounded-2xl shadow-xl transform hover:rotate-3 hover:scale-105 transition duration-500">
+        <h2 class="text-2xl font-bold mb-2">📍 Address</h2>
+        <p>EMC Coaching Center, Main Road, Karachi</p>
+      </div>
+      <div class="p-6 bg-gradient-to-r from-blue-800 to-blue-600 rounded-2xl shadow-xl transform hover:-rotate-3 hover:scale-105 transition duration-500">
+        <h2 class="text-2xl font-bold mb-2">📞 Phone</h2>
+        <p>+92 300 1234567</p>
+      </div>
+      <div class="p-6 bg-gradient-to-r from-blue-800 to-blue-600 rounded-2xl shadow-xl transform hover:rotate-3 hover:scale-105 transition duration-500">
+        <h2 class="text-2xl font-bold mb-2">📧 Email</h2>
+        <p>info@emccoaching.com</p>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <form class="bg-gradient-to-r from-blue-900 to-blue-700 p-8 rounded-2xl shadow-xl transform hover:scale-105 transition duration-500 w-full md:w-1/2 space-y-4">
+      <h2 class="text-3xl font-bold mb-4 text-center">Send us a Message</h2>
+      <input type="text" placeholder="Your Name" class="w-full p-3 rounded-lg text-black">
+      <input type="email" placeholder="Your Email" class="w-full p-3 rounded-lg text-black">
+      <textarea placeholder="Your Message" class="w-full p-3 rounded-lg text-black"></textarea>
+      <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg">Send</button>
+    </form>
+  </section>
+
+  <!-- Chatbot Icon -->
+  <div id="chat-icon">💬</div>
+
+  <!-- Chatbot -->
+  <div id="chatbot">
+    <header>EMC AI Bot</header>
+    <div id="chatbot-messages"></div>
+    <input id="chatbot-input" type="text" placeholder="Type a message...">
+  </div>
+
+  <script>
+    // Chatbot toggle
+    const chatIcon = document.getElementById("chat-icon");
+    const chatbot = document.getElementById("chatbot");
+    const input = document.getElementById("chatbot-input");
+    const messages = document.getElementById("chatbot-messages");
+
+    chatIcon.addEventListener("click", () => {
+      chatbot.style.display = chatbot.style.display === "flex" ? "none" : "flex";
+    });
+
+    input.addEventListener("keypress", function(e) {
+      if (e.key === "Enter" && input.value.trim() !== "") {
+        let userMsg = document.createElement("div");
+        userMsg.textContent = "You: " + input.value;
+        messages.appendChild(userMsg);
+
+        let botMsg = document.createElement("div");
+        botMsg.textContent = "EMC Bot: Thanks for your message, we’ll contact you soon!";
+        botMsg.classList.add("text-green-400","mt-2");
+        messages.appendChild(botMsg);
+
+        input.value = "";
+        messages.scrollTop = messages.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>

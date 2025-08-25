@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EMC Coaching — 3D Professional + Voice AI</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{
+      --bg:#04050a;         /* deep black */
+      --white:#ffffff;
+      --accent1:#22d3ee;    /* light blue */
+      --accent2:#60a5fa;    /* secondary blue */
+      --muted:#9ecffb;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;margin:0;padding:0;}
+
+    /* Canvas particles */
+    canvas#bgCanvas{position:fixed;inset:0;z-index:-40}
+
+    /* soft orbs */
+    .orb{position:fixed;border-radius:9999px;filter:blur(40px);opacity:.22;pointer-events:none;mix-blend-mode:screen}
+    .orb.c1{width:360px;height:360px;background:linear-gradient(135deg,var(--accent1),var(--accent2));top:-120px;left:-80px}
+    .orb.c2{width:440px;height:440px;background:linear-gradient(135deg,#6ee7b7,var(--accent2));bottom:-160px;right:-60px;opacity:.16}
+    .orb.c3{width:220px;height:220px;background:linear-gradient(135deg,#7dd3fc,#bae6fd);top:25%;right:8%;opacity:.12}
+
+    /* glass panels */
+    .glass{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.06)}
+
+    /* 3D cube (hero) */
+    .scene{width:260px;height:260px;perspective:1100px}
+    .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:cubeSpin 18s linear infinite}
+    .cube:hover{animation-play-state:paused}
+    .face{position:absolute;inset:0;border-radius:18px;border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,rgba(34,211,238,.06),rgba(56,189,248,.02));box-shadow:0 20px 40px rgba(2,6,23,.6)}
+    .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52}
+    .face .label{position:relative;z-index:2;font-weight:800;font-size:18px;color:var(--bg);background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 8px;text-align:center}
+    .front{transform:translateZ(130px)}
+    .back{transform:rotateY(180deg) translateZ(130px)}
+    .right{transform:rotateY(90deg) translateZ(130px)}
+    .left{transform:rotateY(-90deg) translateZ(130px)}
+    .top{transform:rotateX(90deg) translateZ(130px)}
+    .bottom{transform:rotateX(-90deg) translateZ(130px)}
+    @keyframes cubeSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+
+    /* 3D ring gallery */
+    .gallery{height:360px;perspective:1400px;position:relative}
+    .ring{position:absolute;inset:0;transform-style:preserve-3d;animation:ringSpin 28s linear infinite}
+    .ring img{position:absolute;left:50%;top:50%;transform-style:preserve-3d;width:480px;height:300px;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px rgba(2,6,23,.6)}
+    @keyframes ringSpin{from{transform:translateZ(-720px) rotateY(0)}to{transform:translateZ(-720px) rotateY(360deg)}}
+    .ring img:active{cursor:grabbing}
+
+    /* flip cards */
+    .flip{perspective:1100px}
+    .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+    .card:hover{transform:rotateY(180deg)}
+    .card-face{backface-visibility:hidden;border-radius:14px;padding:18px}
+    .card-back{transform:rotateY(180deg);position:absolute;inset:0}
+
+    /* reveal on scroll */
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.show{opacity:1;transform:none}
+
+    /* counters */
+    .stat-number{font-weight:800;font-size:2rem;color:var(--accent1)}
+
+    /* Lightbox */
+    #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:90}
+    #lightbox img{max-width:94%;max-height:88%;border-radius:12px;box-shadow:0 40px 80px rgba(0,0,0,.8)}
+
+    /* chat widget */
+    .chat-btn{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:9999px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;color:var(--bg);font-weight:800;z-index:100;box-shadow:0 18px 40px rgba(2,6,23,.6);border:1px solid rgba(255,255,255,.06)}
+    .chat-window{position:fixed;right:18px;bottom:92px;width:360px;max-width:94vw;height:520px;border-radius:14px;background:linear-gradient(180deg,rgba(2,6,23,.98),rgba(2,6,23,.94));box-shadow:0 30px 80px rgba(2,6,23,.7);z-index:100;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.04)}
+    .chat-header{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.03);display:flex;align-items:center;gap:10px}
+    .chat-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:80%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4}
+    .msg.user{align-self:flex-end;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:var(--bg)}
+    .msg.bot{align-self:flex-start;background:rgba(255,255,255,.03);color:var(--white)}
+    .chat-footer{padding:10px;border-top:1px solid rgba(255,255,255,.03);display:flex;gap:8px;align-items:center}
+    .mic-btn{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;color:var(--bg);font-weight:700;border:0}
+    .typing-ind{width:40px;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));animation:typing 1.2s linear infinite}
+    @keyframes typing{0%{transform:translateX(0)}50%{transform:translateX(6px)}100%{transform:translateX(0)}}
+
+    /* intro splash */
+    #introSplash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000000;z-index:200;flex-direction:column}
+    #introSplash h1{font-size:clamp(28px,6vw,72px);font-weight:800;color:var(--white);margin:0}
+    #introSplash .emc{margin-left:8px;color:var(--white);transition:color .3s ease}
+
+    /* accessible focus */
+    button:focus{outline:3px solid rgba(34,211,238,.12);outline-offset:3px}
+
+    /* responsive */
+    @media (max-width:640px){
+      .scene{width:180px;height:180px}
+      .cube{animation-duration:24s}
+      .chat-window{right:10px;left:10px;bottom:86px;width:auto;height:460px}
+      .ring img{width:320px;height:220px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Splash -->
+  <div id="introSplash" aria-hidden="false">
+    <div class="text-center">
+      <h1 class="leading-tight">
+        <span id="welcomeText">Welcome to</span><span class="emc" id="emcText"> EMC</span>
+      </h1>
+    </div>
+  </div>
+
+  <!-- background canvas & orbs -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="orb c1"></div><div class="orb c2"></div><div class="orb c3"></div>
+
+  <!-- NAVBAR -->
+  <header class="glass sticky top-4 mx-4 rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-300 grid place-items-center text-slate-900 font-extrabold">E</div>
+      <div>
+        <div class="font-extrabold text-lg">EMC Coaching</div>
+        <div class="text-xs text-slate-300">Excellence • Mentorship • Creativity</div>
+      </div>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm text-slate-200">
+      <a href="#home" class="hover:underline">Home</a>
+      <a href="/program/index.html" class="hover:underline">Programs</a>
+      <a href="/gallery/index.html" class="hover:underline">Gallery</a>
+      <a href="/about/index.html" class="hover:underline">About</a>
+      <a href="/contect/index.html" class="hover:underline">Contact</a>
+    </nav>
+
+    <a href="#contact" class="hidden sm:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-300 text-slate-900 font-semibold shadow">Apply Now</a>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="siteContent" class="opacity-0 transition-opacity duration-500">
+
+    <!-- HERO / INTRO -->
+    <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-2 gap-10 items-center">
+      <div class="reveal">
+        <div class="glass rounded-3xl p-6 sm:p-10">
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mt-3 text-white">Welcome to <span style="background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent">EMC Coaching</span></h1>
+          <p class="mt-4 text-white">EMC (Excellence Mentorship Center) provides professional coaching across Science, Commerce, Arts and Technology. We use 3D visualizations, interactive simulations, and structured mentorship to ensure deep understanding, measurable improvement, and exam-ready skills.</p>
+
+          <h3 class="mt-6 font-semibold text-white">What we offer</h3>
+          <ul class="mt-3 list-disc pl-5 text-white space-y-1">
+            <li>Board & entry test preparation (Matric, Intermediate, MDCAT, ECAT)</li>
+            <li>IELTS & English skills, communication labs</li>
+            <li>IT & AI Foundations — project driven</li>
+            <li>Scholarship prep, career counseling & mentorship</li>
+          </ul>
+
+          <div class="mt-6 flex gap-3">
+            <a href="#courses" class="px-5 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-300 text-slate-900 font-semibold shadow hover:scale-105">Explore Programs</a>
+            <a href="#contact" class="px-5 py-3 rounded-xl border border-white/8 text-white">Contact Admissions</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center reveal">
+        <!-- 3D Cube -->
+        <div class="scene">
+          <div class="cube" role="img" aria-label="EMC rotating cube showing programs">
+            <div class="face front">
+              <img src="https://images.unsplash.com/photo-1554475901-4538ddfbccc2?q=80&w=1400&auto=format&fit=crop" alt="Science lab">
+              <div class="label">Science Excellence</div>
+            </div>
+            <div class="face back">
+              <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop" alt="Commerce">
+              <div class="label">Commerce & Business</div>
+            </div>
+            <div class="face right">
+              <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1400&auto=format&fit=crop" alt="Arts">
+              <div class="label">Arts & Creativity</div>
+            </div>
+            <div class="face left">
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1400&auto=format&fit=crop" alt="AI & coding">
+              <div class="label">AI & Computer Science</div>
+            </div>
+            <div class="face top">
+              <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1400&auto=format&fit=crop" alt="Test prep">
+              <div class="label">MDCAT & ECAT Prep</div>
+            </div>
+            <div class="face bottom">
+              <img src="https://images.unsplash.com/photo-1556761175-129418cb2dfe?q=80&w=1400&auto=format&fit=crop" alt="Success">
+              <div class="label">Your Future — Our Mission</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES (flip cards) -->
+    <section id="courses" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="mb-8 flex items-end justify-between gap-4">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Programs @ EMC</h2>
+        <a href="#contact" class="text-sm text-slate-200 underline">Need guidance?</a>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card examples (lots of text included) -->
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">Matric & Intermediate (Science)</h3>
+          <p class="mt-2 text-white">Detailed concept-first lessons with 3D simulations in Physics and Chemistry, weekly diagnostics, and board-focused mocks. Our curriculum emphasizes deep understanding and exam technique. Students are given chapter mastery maps, regular quizzes and mentor review sessions.</p>
+          <div class="mt-6 text-white text-sm">Duration: 6–10 months • Mode: Hybrid</div>
+        </article>
+
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">MDCAT / ECAT & Entry Tests</h3>
+          <p class="mt-2 text-white">Adaptive mock tests, time management coaching, error analysis and one-on-one mentor feedback to improve rank and confidence. Detailed analytics show weak topics and suggested revision paths.</p>
+          <div class="mt-6 text-white text-sm">Includes: Full-length mocks, topic drills, strategy sessions</div>
+        </article>
+
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">AI & IT Foundations</h3>
+          <p class="mt-2 text-white">Project-driven modules: Python, web development, basic ML, data handling and portfolio building. Students complete capstone projects and get interview/portfolio guidance to apply for internships.</p>
+          <div class="mt-6 text-white text-sm">Includes: Projects, GitHub portfolio, demo interviews</div>
+        </article>
+
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">IELTS & English Skills</h3>
+          <p class="mt-2 text-white">Exam-style practice for all modules, speaking booths for fluency, writing labs with examiner feedback and band-target study plans.</p>
+          <div class="mt-6 text-white text-sm">Includes: Mock speaking tests, essay feedback</div>
+        </article>
+
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">Career Counseling & Scholarships</h3>
+          <p class="mt-2 text-white">1:1 career mapping, university/application guidance, scholarship essay support, and interview prep. Parents involved in counseling loops for transparency.</p>
+          <div class="mt-6 text-white text-sm">Includes: Application reviews & timelines</div>
+        </article>
+
+        <article class="group relative glass rounded-3xl p-6 overflow-hidden shadow-xl reveal tilt">
+          <h3 class="text-xl font-bold text-white">Short Courses & Workshops</h3>
+          <p class="mt-2 text-white">Short, focused workshops on digital skills, communication, coding bootcamps, and creative skills to complement academic learning and build real competencies.</p>
+          <div class="mt-6 text-white text-sm">Format: Weekend / Evening batches</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- OUTCOMES -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="glass rounded-2xl p-6 reveal text-center">
+          <div class="stat-number" data-to="96">0</div>
+          <div class="text-white">Board Success %</div>
+        </div>
+        <div class="glass rounded-2xl p-6 reveal text-center">
+          <div class="stat-number" data-to="12000">0</div>
+          <div class="text-white">Practice Questions</div>
+        </div>
+        <div class="glass rounded-2xl p-6 reveal text-center">
+          <div class="stat-number" data-to="500">0</div>
+          <div class="text-white">Scholarships Guided</div>
+        </div>
+        <div class="glass rounded-2xl p-6 reveal text-center">
+          <div class="stat-number" data-to="24">0</div>
+          <div class="text-white">Support (hrs)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D GALLERY -->
+    <section id="gallery" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="mb-8 text-center">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Campus & Classroom — 3D Gallery</h2>
+        <p class="text-white">Click an image to enlarge</p>
+      </div>
+      <div class="gallery reveal">
+        <div class="ring" id="ring"></div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <h2 class="text-2xl sm:text-3xl font-extrabold mb-6 text-white">Student Reviews</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <figure class="glass rounded-2xl p-6 reveal">
+          <blockquote class="text-white">“EMC ki 3D classes ne Physics ko itna easy bana diya ke board performance bohat behtar hua.”</blockquote>
+          <figcaption class="mt-4 text-sm text-white">— Ayesha, FSc</figcaption>
+        </figure>
+        <figure class="glass rounded-2xl p-6 reveal">
+          <blockquote class="text-white">“MDCAT mocks & analytics were a game changer for my preparation.”</blockquote>
+          <figcaption class="mt-4 text-sm text-white">— Hamza</figcaption>
+        </figure>
+        <figure class="glass rounded-2xl p-6 reveal">
+          <blockquote class="text-white">“AI projects helped me build a portfolio and get internships.”</blockquote>
+          <figcaption class="mt-4 text-sm text-white">— Sara</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="reveal">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Contact EMC</h2>
+          <p class="mt-2 text-white">For admissions, fee details or counseling — reach out and our team will contact you within 24 hours.</p>
+          <ul class="mt-6 space-y-2 text-white">
+            <li>📍 Karachi, Pakistan</li>
+            <li>✉️ info@emccoaching.edu.pk</li>
+            <li>📞 +92 300 0000000</li>
+          </ul>
+        </div>
+
+        <form class="glass rounded-3xl p-6 sm:p-8 space-y-4 reveal" onsubmit="event.preventDefault(); alert('Demo form — integrate backend to submit')">
+          <label class="text-sm text-white">Full Name</label>
+          <input required class="mt-1 w-full rounded-xl px-4 py-3 bg-transparent border border-white/8 outline-none text-white" placeholder="Your full name" />
+          <label class="text-sm text-white">Email</label>
+          <input type="email" required class="mt-1 w-full rounded-xl px-4 py-3 bg-transparent border border-white/8 outline-none text-white" placeholder="you@email.com" />
+          <label class="text-sm text-white">Message</label>
+          <textarea required class="mt-1 w-full rounded-xl px-4 py-3 bg-transparent border border-white/8 outline-none text-white" rows="4" placeholder="Tell us about your goals"></textarea>
+          <button class="mt-4 px-5 py-3 rounded-xl text-slate-900 bg-gradient-to-r from-sky-400 to-emerald-300 font-semibold">Send Message</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="py-6 text-center text-sm text-white">© <span id="year"></span> EMC Coaching </footer>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox"><img id="lightbox-img" alt="enlarged image"></div>
+
+  <!-- CHAT WIDGET -->
+  <button id="chatBtn" class="chat-btn" aria-label="Open EMC Assistant">💬</button>
+
+  <div id="chatWindow" class="chat-window hidden" role="dialog" aria-label="EMC Assistant">
+    <div class="chat-header">
+      <div style="width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;font-weight:800;color:var(--bg)">AI</div>
+      <div>
+        <div class="font-semibold text-white">EMC Assistant</div>
+        <div class="text-xs text-slate-400">Hold mic & speak — or type your question</div>
+      </div>
+      <button id="closeChat" class="ml-auto text-slate-400">✕</button>
+    </div>
+
+    <div id="chatBody" class="chat-body" aria-live="polite">
+      <div class="msg bot">Assalamualaikum! Main EMC Assistant hoon. Aap program, fees, admissions, ya study tips ke baare mein pooch sakte hain.</div>
+    </div>
+
+    <div class="chat-footer">
+      <input id="chatText" class="flex-1 rounded-lg px-3 py-2 bg-transparent border border-white/6 text-white placeholder:text-slate-400 outline-none" placeholder="Type a message..." />
+      <button id="sendBtn" class="px-3 py-2 rounded-lg bg-white/6 text-white">Send</button>
+      <button id="micBtn" class="mic-btn" title="Hold to speak">🎤</button>
+    </div>
+  </div>
+
+<script>
+/* --------------------------
+   INIT & UI: intro, particles
+   -------------------------- */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* Intro splash: EMC -> green after 2s -> fade out */
+(async function introSplash(){
+  try{
+    const splash = document.getElementById('introSplash');
+    const emc = document.getElementById('emcText');
+    // Wait 2s, then color EMC green
+    await new Promise(r=>setTimeout(r,2000));
+    emc.style.color = 'limegreen';
+    // Wait another 1s then fade splash
+    await new Promise(r=>setTimeout(r,1000));
+    splash.style.transition = 'opacity .8s ease';
+    splash.style.opacity = 0;
+    await new Promise(r=>setTimeout(r,900));
+    splash.style.display = 'none';
+    // show site content
+    const site = document.getElementById('siteContent');
+    site.style.opacity = 1;
+  }catch(e){ console.warn('Intro splash error', e); }
+})();
+
+/* Canvas particles */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext && canvas.getContext('2d');
+function resize(){ if(!ctx) return; canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize); resize();
+const particles = Array.from({length:140}).map(()=>({
+  x: Math.random()* (canvas.width||1000),
+  y: Math.random()* (canvas.height||600),
+  r: 0.8 + Math.random()*1.6,
+  vx: (Math.random()-0.5)*0.5,
+  vy: (Math.random()-0.5)*0.5,
+  alpha: 0.06 + Math.random()*0.22
+}));
+function draw(){
+  if(!ctx) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const p of particles){
+    p.x += p.vx; p.y += p.vy;
+    if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(173,216,255,${p.alpha})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Reveal on scroll */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('show'); observer.unobserve(e.target); }});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* Tilt hover effect */
+function attachTilt(el){
+  el.addEventListener('mousemove', (e)=>{
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width - .5;
+    const y = (e.clientY - r.top)/r.height - .5;
+    el.style.transform = `rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`;
+  });
+  el.addEventListener('mouseleave', ()=>{ el.style.transform = 'none'; });
+}
+document.querySelectorAll('.tilt').forEach(attachTilt);
+
+/* Counters */
+const counters = document.querySelectorAll('.stat-number');
+const counterObs = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting) return;
+    const el = entry.target; const to = +el.dataset.to; let n=0; const step = Math.max(1, Math.floor(to/100));
+    const t = setInterval(()=>{ n+=step; if(n>=to){ n=to; clearInterval(t);} el.textContent = to>1000? n.toLocaleString(): n; }, 16);
+    counterObs.unobserve(el);
+  });
+},{threshold:0.6});
+counters.forEach(c=>counterObs.observe(c));
+
+/* Build 3D ring gallery images (replace with your own URLs if needed) */
+const images = [
+  'https://images.unsplash.com/photo-1554475901-4538ddfbccc2?q=80&w=1400&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1400&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=80&w=1400&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1400&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1400&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop'
+];
+const ring = document.getElementById('ring');
+const total = images.length; const radius = 720;
+images.forEach((src,i)=>{
+  const img = document.createElement('img'); img.src = src; img.alt = 'EMC gallery';
+  const angle = (360/total) * i;
+  img.style.transform = `translate(-50%,-50%) rotateY(${angle}deg) translateZ(${radius}px)`;
+  img.addEventListener('click', ()=> openLightbox(src));
+  ring.appendChild(img);
+});
+
+/* Lightbox */
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lightbox-img');
+function openLightbox(src){
+  lbImg.src = src; lightbox.style.display = 'flex';
+}
+lightbox.addEventListener('click', ()=>{ lightbox.style.display = 'none'; lbImg.src=''; });
+
+/* --------------------------
+   Voice-enabled Chatbot
+   -------------------------- */
+const chatBtn = document.getElementById('chatBtn');
+const chatWindow = document.getElementById('chatWindow');
+const closeChat = document.getElementById('closeChat') || (()=>{});
+const chatBody = document.getElementById('chatBody');
+const chatText = document.getElementById('chatText');
+const sendBtn = document.getElementById('sendBtn');
+const micBtn = document.getElementById('micBtn');
+
+chatBtn.addEventListener('click', ()=>{ chatWindow.classList.toggle('hidden'); if(!chatWindow.classList.contains('hidden')) chatText.focus(); });
+
+document.getElementById('closeChat').addEventListener('click', ()=>{ chatWindow.classList.add('hidden'); });
+
+function appendMessage(text, who='bot'){
+  const d = document.createElement('div'); d.className = 'msg ' + (who==='user' ? 'user' : 'bot'); d.textContent = text; chatBody.appendChild(d); chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+/* typing animation */
+async function botType(text){
+  const d = document.createElement('div'); d.className='msg bot'; chatBody.appendChild(d); chatBody.scrollTop = chatBody.scrollHeight;
+  for(let i=0;i<=text.length;i++){ d.textContent = text.slice(0,i); chatBody.scrollTop = chatBody.scrollHeight; await new Promise(r=>setTimeout(r,14)); }
+}
+
+/* rule-based responder */
+function getBotReply(input){
+  const msg = input.toLowerCase();
+  if(/admis|fee|fees|price|charge/.test(msg)) return 'Admissions rolling — fee depends on program and installment options are available. Request a call for exact breakdown.';
+  if(/mdcat|ecat|entry test|mock/.test(msg)) return 'MDCAT/ECAT: adaptive mocks, timed analytics, strategy sessions and mentor reviews to improve rank.';
+  if(/ielts|english/.test(msg)) return 'IELTS: speaking labs, writing feedback and band-target plans are provided.';
+  if(/ai|ml|machine|data/.test(msg)) return 'AI course: Python basics, ML intro, and project modules to build portfolio.';
+  if(/scholar|scholarship/.test(msg)) return 'Scholarship prep: essay coaching, deadlines tracker and mock interviews included.';
+  if(/hello|hi|assalam/.test(msg)) return 'Assalamualaikum! Aap kis cheez ke baare mein maloomat chahenge?';
+  if(/thanks|thank/.test(msg)) return 'Khushi hui madad karke — agar aur sawal hain to poochiye!';
+  return 'Good question — please mention the program name or say "Request Call" for direct help.';
+}
+
+/* speech */
+function speakText(text){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* send typed message */
+async function sendMessage(){
+  const txt = chatText.value.trim();
+  if(!txt) return;
+  appendMessage(txt,'user'); chatText.value = '';
+  const reply = getBotReply(txt);
+  await botType(reply); speakText(reply);
+}
+sendBtn.addEventListener('click', sendMessage);
+chatText.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendMessage(); } });
+
+/* speech recognition (press & hold) */
+let recognition = null;
+if('SpeechRecognition' in window || 'webkitSpeechRecognition' in window){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = ()=>{ micBtn.innerText = '⏺️'; micBtn.title = 'Listening...'; };
+  recognition.onend = ()=>{ micBtn.innerText = '🎤'; micBtn.title = 'Hold to speak'; };
+  recognition.onerror = (e)=>{ micBtn.innerText='🎤'; micBtn.title='Hold to speak'; console.warn('Speech error',e); };
+
+  recognition.onresult = async (ev)=>{
+    const spoken = ev.results[0][0].transcript;
+    appendMessage(spoken,'user');
+    const reply = getBotReply(spoken);
+    await botType(reply); speakText(reply);
+  };
+
+  const startRec = ()=>{ try{ recognition.start(); }catch(e){} };
+  const stopRec = ()=>{ try{ recognition.stop(); }catch(e){} };
+
+  micBtn.addEventListener('mousedown', startRec);
+  micBtn.addEventListener('touchstart', startRec);
+  micBtn.addEventListener('mouseup', stopRec);
+  micBtn.addEventListener('touchend', stopRec);
+} else {
+  micBtn.addEventListener('click', ()=>{ alert('Microphone (SpeechRecognition) not supported. Use Chrome/Edge on desktop/mobile for voice.'); });
+}
+
+/* small defensive: prevent console errors if missing elements */
+window.addEventListener('error', (e)=>{ console.warn('Non-blocking runtime error:', e.message); });
+
+</script>
+</body>
+</html>
+
